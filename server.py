@@ -147,9 +147,13 @@ class Application:
         def schedule():
             pace = p.get("pace", "daily")
             check(pace in ("daily", "week", "month", "free"))
+            quota = p.get("quota")
+            if quota is not None:
+                check(pace in ("week", "month") and type(quota) is int and 1 <= quota <= 99999 and p.get("goal") == 1)
+                return {"pace": pace, "days": 1, "quota": quota}
             days = p.get("days") if pace in ("week","month") else 1
             check(type(days) is int and 1 <= days <= (7 if pace == "week" else 28))
-            return {"pace": pace, "days": days}
+            return {"pace": pace, "days": days, "quota": None}
 
         def award(on_date):
             if not any(a.get("slot") == slot and a.get("date") == on_date for a in room["awards"]):

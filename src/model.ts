@@ -7,7 +7,7 @@ export function change(items:Task[],side:number,act:string,id:string,title:strin
  return [...items,{id:crypto.randomUUID(),owner:side,title:title.trim(),due,done:0,ping:0}]
  const t=items.find(i=>i.id===id)
  if(!t||t.steps)return null
- if(t.habit && (act!=='ping'||t.habit.retired||rhythm(t.habit,day(now)).met||t.habit.pace==='free'||(t.habit.logs[day(now)]||0)>=target(t.habit,day(now))))return null
+ if(t.habit && (act!=='ping'||t.habit.retired||rhythm(t.habit,day(now)).met||t.habit.pace==='free'))return null
  if(act==='check' && t.owner===side)t.done=t.done?0:now
  else if(act==='ping' && t.owner!==side && !t.done && now-t.ping>=3600000){t.ping=now;t.from=side}
  else return null
@@ -15,7 +15,7 @@ export function change(items:Task[],side:number,act:string,id:string,title:strin
 }
 
 export type Pace='daily'|'week'|'month'|'free'
-export type Habit={pace?:Pace,days?:number,since?:string,goals?:Record<string,number>,goal:number,unit:string,logs:Record<string,number>,retired?:boolean}
+export type Habit={quota?:number,pace?:Pace,days?:number,since?:string,goals?:Record<string,number>,goal:number,unit:string,logs:Record<string,number>,retired?:boolean}
 export const day=(ms:number)=>new Date(ms+9*3600000).toISOString().slice(0,10)
 export function target(h:Habit,date:string){
  const key=Object.keys(h.goals??{}).sort().reverse().find(d=>d<=date)
@@ -49,11 +49,13 @@ export function record(items:Task[],side:number,input:any,now:number){
  const {act,id,title,unit,goal,value}=input
  const valid=(v:number)=>Number.isInteger(v)&&v>=0&&v<=99999
  const pace=input.pace??(act==='habit'?'daily':undefined)
- const days=pace==='month'||pace==='week'?input.days:1
+ const quota=input.quota
+ if(quota!==undefined&&(!valid(quota)||!quota||!['week','month'].includes(pace)||goal!==1))return null
+ const days=quota!==undefined?1:pace==='month'||pace==='week'?input.days:1
  if(pace!==undefined&&(!['daily','week','month','free'].includes(pace)||!Number.isInteger(days)||days<1||days>(pace==='week'?7:28)))return null
  if(act==='habit'){
   if(typeof title!=='string'||!title.trim()||title.length>40||typeof unit!=='string'||!unit.trim()||unit.length>8||!valid(goal)||!goal||items.length>=1000)return null
-  return [...items,{owner:side,id:crypto.randomUUID(),title:title.trim(),done:0,ping:0,due:0,habit:{pace,days,since:day(now),goal,unit:unit.trim(),logs:{}}}]
+  return [...items,{owner:side,id:crypto.randomUUID(),title:title.trim(),done:0,ping:0,due:0,habit:{pace,days,quota,since:day(now),goal,unit:unit.trim(),logs:{}}}]
  }
  const task=items.find(t=>t.id===id&&t.owner===side)
  const h=task?.habit
@@ -61,7 +63,7 @@ export function record(items:Task[],side:number,input:any,now:number){
  if(act==='editHabit'){
   if(typeof title!=='string'||!title.trim()||title.length>40||!valid(goal)||!goal)return null
   task!.title=title.trim()
-  if(pace!==undefined)Object.assign(h,{pace,days})
+  if(pace!==undefined)Object.assign(h,{pace,days,quota})
   h.goals={...h.goals,[day(now)]:goal}
  }else if(act==='retire')h.retired=true
  else if(act==='log'&&valid(value)&&typeof input.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(input.date)
@@ -100,13 +102,13 @@ export function activity(items:Task[]){
 }
 
 export function rhythm(h:Habit,date:string){
- const monthly=h.pace==='month'
- if(h.pace==='free')return {label:'マイペース',met:false}
- if(!monthly&&h.pace!=='week')return {label:'毎日',met:false}
- const start=monthly?date.slice(0,8)+'01':day(Date.parse(date)-(new Date(date).getUTCDay()+6)%7*86400000)
- const n=Object.entries(h.logs).filter(([d,v])=>d>=start&&d<=date&&v>=target(h,d)).length
- const goal=h.days||1
- return {count:n,goal,label:(monthly?'今月 ':'今週 ')+n+'/'+goal+'日',met:n>=goal}
+ const monthly=h.pace==='month',weekly=h.pace==='week'
+ const start=monthly?date.slice(0,8)+'01':weekly?day(Date.parse(date)-(new Date(date).getUTCDay()+6)%7*86400000):date
+ const count=Object.entries(h.logs).reduce((n,[d,v])=>d>=start&&d<=date?n+v:n,0)
+ // Existing day-count habits retain their equivalent total quantity.
+ const goal=h.quota??(target(h,date)*(monthly||weekly?h.days||1:1))
+ const label=h.pace==='free'?'マイペース':(monthly?'今月 ':weekly?'今週 ':'今日 ')+count+'/'+goal+h.unit
+ return {count,goal,label,met:h.pace==='free'?false:count>=goal}
 }
 
 export const fare=1

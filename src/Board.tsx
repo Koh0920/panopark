@@ -9,12 +9,22 @@ const parkName='みんなの有言実行公園'
 const starterStars=(board:Board|null)=>board?stamps(board.items.filter(t=>t.owner===board.side&&t.steps)):0
 const dt=(n:number)=>Math.abs(n)<86400000?'1970-01-01T00:00':new Date(n-new Date(n).getTimezoneOffset()*60000).toISOString().slice(0,16)
 const starter='深呼吸を1回する'
-function Schedule({habit}:{habit?:Habit}){
+function Schedule({habit,today}:{habit?:Habit,today:string}){
  const [pace,setPace]=useState<string>(habit?(habit.pace||'daily'):'week')
- const week=pace==='week'
- return <><label>続けるペース<select className="pace" name="pace" value={pace} onChange={e=>setPace(e.target.value)}>
- <option value="daily">毎日</option><option value="week">週に何日か</option><option value="month">月に何日か</option><option value="free">マイペース</option></select></label>
- {week||pace==='month'?<label>{week?'週の目標日数（月曜始まり）':'月の目標日数（毎月1日始まり）'}<input key={pace} name="days" type="number" min={1} max={week?7:28} defaultValue={habit?.pace===pace?habit.days:week?3:10} required/></label>:pace==='free'?<p>できた日だけ記録します。未完了には数えません。</p>:null}</>
+ const [quantity,setQuantity]=useState(String(habit?rhythm(habit,today).goal:3))
+ const [unit,setUnit]=useState(habit?.unit||'回')
+ const prefix=pace==='week'?'週に':pace==='month'?'月に':'毎日'
+ return <>
+ <label>頻度<select className="pace" name="pace" value={pace} onChange={e=>setPace(e.target.value)}>
+ <option value="daily">毎日</option><option value="week">毎週</option><option value="month">毎月</option><option value="free">マイペース</option></select></label>
+ <div className="goal">{pace!=='free'&&<label>目標数量<input type="number" name="quantity" min={1} max={99999} required value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>}
+ <label>単位<input name="unit" required maxLength={8} placeholder="回、冊、分など" readOnly={!!habit} value={unit} onChange={e=>setUnit(e.target.value)}/></label></div>
+ <p className="planPreview">{pace==='free'?'目標を決めず、できた分だけ記録します。':prefix+quantity+unit.trim()+(pace==='week'?'（月〜日曜の合計）':pace==='month'?'（月初〜月末の合計）':'')}</p>
+ </>
+}
+function plan(f:FormData){
+ const pace=f.get('pace'),quantity=Number(f.get('quantity'))
+ return {pace,goal:pace==='daily'?quantity:1,quota:pace==='week'||pace==='month'?quantity:undefined}
 }
 export default function Home(){
 
@@ -80,7 +90,7 @@ export default function Home(){
  }
  if(b&&data&&(act==='log'||act==='check')){
   const before=stamps(data.items),after=stamps(b.items)
-  notify(after>before?'目標達成！ スタンプ ＋1':'記録を更新しました')
+  notify(after>before?'記録しました！ スタンプ ＋1':'記録を更新しました')
  }
  if(act==='place'){mapEdit(false);notify(titleOf(fields.index)+'を配置しました');react({kind:'win',slot:b!.side,key:Date.now()})}
  if(!b){pan(0);mapEdit(false);setJourney(false)}
@@ -146,7 +156,7 @@ export default function Home(){
  function enter(id:string,d:string){edit(id);pick(d);show('log')}
  const chosen=detail||today
  const single=list.filter(t=>t.done&&day(t.done)===chosen)
- const complete=(t:Task)=>t.habit?(t.habit.logs[today]||0)>=target(t.habit,today):!!t.done
+ const complete=(t:Task)=>t.habit?(t.habit.pace==='free'?!!t.habit.logs[today]:rhythm(t.habit,today).met):!!t.done
  const active=visible.filter(t=>!t.habit?.retired)
  const optional=(t:Task)=>!!t.habit&&(t.habit.pace==='free'||rhythm(t.habit,today).met)
  const singles=active.filter(t=>!t.habit)
@@ -177,13 +187,14 @@ export default function Home(){
  function row(t:Task){
    const h=t.habit,done=complete(t),other=t.owner!==b.side,ping=!!t.ping&&now-t.ping<3600000
    const late=!h&&!done&&t.due<now
-   const toggle=()=>h?send('log',{id:t.id,date:today,value:done?0:target(h,today)}):action('check',t.id)
+   const grouped=h?.pace==='week'||h?.pace==='month'
+   const toggle=()=>grouped?enter(t.id,today):h?send('log',{id:t.id,date:today,value:done?0:target(h,today)}):action('check',t.id)
    return <div className="row" key={t.id}>
-    <button className="box" aria-label={t.title+(done?'を未完了に戻す':'を完了にする')} disabled={other||busy} aria-pressed={done} onClick={toggle}>{done&&<Check size={17}/>}</button>
+    <button className="box" aria-label={grouped?t.title+'の数量を記録':t.title+(done?'を未完了に戻す':'を完了にする')} disabled={other||busy} aria-pressed={done} onClick={toggle}>{done?<Check size={17}/>:grouped?<Plus size={16}/>:null}</button>
     <div className="task">
      <button className="summary" onClick={()=>{edit(t.id);if(h&&!other)enter(t.id,today);else show('task')}}>
       <span className={done?'done':''}>{t.title}</span>
-      {h?<small><Repeat2 size={15}/>今日 {h.logs[today]||0}/{target(h,today)}{h.unit}</small>:
+      {h?<small><Repeat2 size={15}/>今日 {h.logs[today]||0}{h.unit}</small>:
       <small className={late?'red':''}><Clock3 size={15}/>{day(t.due)===today?'':dt(t.due).slice(5,10).replace('-','/')} {dt(t.due).slice(-5)} {late?'期限超過':done&&t.done>t.due?'期限後に完了':''}</small>}
      </button>
      {other&&!done&&!optional(t)&&<button className="askBtn" disabled={ping||busy} onClick={()=>action('ping',t.id)}><Bell size={14}/>{ping?'送信済み':'進捗どうなった？'}</button>}
@@ -210,7 +221,7 @@ export default function Home(){
  <div className="scene">
  <div hidden={editingMap}><Atlas pay={async(origin,destination,spent)=>!!(await send('travel',{origin,destination,spent}))} place={startMove} key={data.people.find(p=>p.slot===data.side)?.island} room={data} today={today} reaction={reaction} busyJourney={setJourney} items={()=>show('items')}>{showDetails=>(
  <section className="growth dashboard">
- <div className="line heading"><h1>きょうの達成度 <sub>{doneToday}/{doneToday+tasks.length+pending.filter(t=>t.habit).length}</sub></h1><button className="lime" onClick={()=>show(learning&&!personal.length?'starter':'add')}><Plus size={18}/>追加</button></div>
+ <div className="line heading"><h1>達成度 <sub>{doneToday}/{doneToday+tasks.length+pending.filter(t=>t.habit).length}</sub></h1><button className="lime" onClick={()=>show(learning&&!personal.length?'starter':'add')}><Plus size={18}/>追加</button></div>
  {error&&!modal&&<p role="alert">{error}</p>}
  <div role="group" className="taskFilter" aria-label="担当者で絞り込み">
  <ListFilter size={17} aria-hidden/>
@@ -268,7 +279,7 @@ export default function Home(){
  modal==='history'?<><h2>みんなの記録</h2>{toast&&<b role="status" className="intro">{toast}</b>} <div className="people">
  <button aria-pressed={!selected} onClick={()=>focus(-1)}><i><Users size={32}/></i>全員</button>
  {people.map(p=><button key={p.slot} title={p.name} aria-pressed={person===p.slot} onClick={()=>focus(p.slot===person?-1:p.slot)}>
- <i style={{background:tint(p.slot)}}><Panop slot={p.slot} size={48}/><b>{b.items.filter(t=>!t.steps&&t.owner===p.slot&&(t.habit?!t.habit.retired&&!optional(t)&&(t.habit.logs[today]||0)<target(t.habit,today):!t.done)).length}</b></i>
+ <i style={{background:tint(p.slot)}}><Panop slot={p.slot} size={48}/><b>{b.items.filter(t=>!t.steps&&t.owner===p.slot&&(t.habit?!t.habit.retired&&!optional(t)&&!complete(t):!t.done)).length}</b></i>
  <span>{p.name}{p.slot===b.side?' (自分)':''}</span></button>)}
  <button onClick={invite}><i className="dashed"><Plus size={28}/></i>招待</button></div>
  <div className="line range">
@@ -290,11 +301,11 @@ export default function Home(){
  if(!allowed||(!h.logs[chosen]&&h.retired))return null
  return <div className="entry" key={t.id}>
  <span>{t.title}<small>{owner(t.owner)}{h.retired?' ・ 終了済み':''}</small></span>
- <button disabled={!mine} onClick={()=>enter(t.id,chosen)}>{h.logs[chosen]||0}/{target(h,chosen)}{h.unit}{mine?' ・ 記録':''}</button>
+ <button disabled={!mine} onClick={()=>enter(t.id,chosen)}>{h.logs[chosen]||0}{h.unit}{mine?' ・ 記録':''}</button>
  {mine&&<button aria-label={t.title+'を編集'} onClick={()=>{edit(t.id);show('editHabit')}}><Pencil size={16}/></button>}
  </div>})}
  </>:
- modal==='task'&&current?<><h2>{current.title}</h2><p>{owner(current.owner)} ・ {current.habit?rhythm(current.habit,today).label+' ・ 1日 ' +target(current.habit,today)+current.habit.unit:dt(current.due).replace('T',' ')}</p>
+ modal==='task'&&current?<><h2>{current.title}</h2><p>{owner(current.owner)} ・ {current.habit?rhythm(current.habit,today).label:dt(current.due).replace('T',' ')}</p>
  {current.owner===b.side&&!current.habit&&<button className="lime" disabled={busy} onClick={()=>action('check',current.id)}>{current.done?'未完了に戻す':'完了にする'}</button>}
  {current.owner!==b.side&&!complete(current)&&!optional(current)&&<button disabled={busy||now-current.ping<3600000} onClick={()=>action('ping',current.id)}>{now-current.ping<3600000?'送信済み':'進捗どうなった？'}</button>}
  <button onClick={seeHistory}>みんなの記録</button></>:
@@ -303,22 +314,22 @@ export default function Home(){
  {!!b.placedAt[+detail]&&<p>{stamp(b.placedAt[+detail])} 初回配置</p>}
  {+detail<=next&&b.acquiredAt[+detail]?<button className="lime" onClick={()=>startMove(+detail)}>{+detail===next?'置く':'移動する'}</button>:+detail>next&&<p>先に{titleOf(next)}を置こう。</p>}
  <button onClick={()=>show('items')}>一覧に戻る</button></div>:
- modal==='editHabit'&&current?.habit?<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);send('editHabit',{id:editing,title:f.get('title'),pace:f.get('pace'),days:Number(f.get('days')),goal:Number(f.get('goal'))})}}>
- <h2>習慣を編集</h2><label>習慣名<input required name="title" maxLength={40} defaultValue={current.title}/></label><Schedule habit={current.habit}/><label>今日からの1日分（{current.habit.unit}）<input name="goal" type="number" required min={1} max={99999} defaultValue={target(current.habit,today)}/></label><button className="lime" disabled={busy}>保存する</button><button type="button" onClick={()=>show('retire')}>この習慣を終了</button></form>:
+ modal==='editHabit'&&current?.habit?<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);send('editHabit',{id:editing,title:f.get('title'),...plan(f)})}}>
+ <h2>習慣を編集</h2><label>習慣名<input required name="title" maxLength={40} defaultValue={current.title}/></label><Schedule habit={current.habit} today={today}/><button className="lime" disabled={busy}>保存する</button><button type="button" onClick={()=>show('retire')}>この習慣を終了</button></form>:
  modal==='log'&&current?.habit?<form onSubmit={e=>{e.preventDefault();send('log',{id:editing,date:recordDate,value:Number(new FormData(e.currentTarget).get('value'))})}}>
- <h2>{current.title}</h2><label>{recordDate===today?'今日':recordDate}の合計（{current.habit.unit}）<input name="value" type="number" min={0} max={99999} defaultValue={current.habit.logs[recordDate]??target(current.habit,recordDate)} required/></label>
- <p>この日の目標は{target(current.habit,recordDate)}{current.habit.unit}。日本時間の午前0時に日付が切り替わります。</p>
+ <h2>{current.title}</h2><label>{recordDate===today?'今日':recordDate}の合計（{current.habit.unit}）<input name="value" type="number" min={0} max={99999} defaultValue={current.habit.logs[recordDate]??(current.habit.pace==='week'||current.habit.pace==='month'?1:target(current.habit,recordDate))} required/></label>
+ <p>{rhythm(current.habit,recordDate).label}。同じ日に追加する場合は、合計を入力してください。</p>
  <button className="lime" disabled={busy}>記録する</button><button type="button" onClick={()=>show('editHabit')}>習慣を編集</button><button type="button" onClick={seeHistory}>みんなの記録</button></form>:
  modal==='retire'?<><h2>習慣を終了しますか？</h2><p>過去の記録は達成度に残ります。終了後は新しい記録を追加できません。</p><button onClick={()=>send('retire',{id:editing})}>終了する</button></>:
  modal==='starter'?<form onSubmit={e=>{e.preventDefault();send('add',{title:new FormData(e.currentTarget).get('title'),due:Date.now()+3600000})}}>
  <h2>はじめの一歩</h2><p>最初のお題は「{starter}」。追加したら、ゆっくり深呼吸して、左の丸を押そう。</p>
  <label>やること<input autoFocus required name="title" pattern={starter} title={starter+' と入力してください'} defaultValue={starter}/></label>
  <button className="lime" disabled={busy}>追加する</button></form>:
- modal==='add'?<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const title=f.get('title');daily?send('habit',{title,unit:f.get('unit'),pace:f.get('pace'),days:Number(f.get('days')),goal:Number(f.get('goal'))}):send('add',{title,due:Date.parse(String(f.get('due')))})}}>
+ modal==='add'?<form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);const title=f.get('title');daily?send('habit',{title,unit:f.get('unit'),...plan(f)}):send('add',{title,due:Date.parse(String(f.get('due')))})}}>
  <h2>{daily?'習慣を追加':'やることを追加'}</h2>
  <div className="kind">{['一度だけ','習慣にしたいこと'].map((v,i)=><button type="button" key={v} aria-pressed={daily===!!i} onClick={()=>repeat(!!i)}>{v}</button>)}</div>
  <label>{daily?'続けたいこと':'何をやる？'}<input autoFocus required name="title" placeholder={daily?'例：寝る前に本を読む':'例：手紙を出す'} maxLength={daily?40:80}/></label>
- {daily?<><Schedule/><div className="goal"><label>1日分の目標<input type="number" name="goal" min={1} max={99999} defaultValue={1} required/></label><label>単位<input name="unit" defaultValue="回" required maxLength={8}/></label></div></>:
+ {daily?<Schedule today={today}/>:
  <label key="due">期限<input name="due" required type="datetime-local" min={dt(now+60000)} defaultValue={dt(now+3600000)}/></label>}
  <button className="lime" disabled={busy}>追加する</button></form>:
  modal==='leave'?<><h2>自分をリセットしますか？</h2><p>あなたの名前、やること、記録、スタンプは削除され、元に戻せません。{people.length>1?'再参加には招待リンクが必要です。':'最後の参加者が退出すると公園も削除されます。'}</p>{people.length===1&&<code>{data?.code}</code>}<button disabled={busy} onClick={()=>send('leave')}>自分の記録を削除して退出</button><button onClick={()=>show('')}>キャンセル</button></>:

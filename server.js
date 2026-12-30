@@ -86,9 +86,14 @@ export function service(file, clock = Date.now) {
     function schedule() {
       const pace = p.pace ?? "daily";
       check(["daily", "week", "month", "free"].includes(pace));
+      const quota = p.quota;
+      if (quota !== undefined) {
+        check(["week","month"].includes(pace) && Number.isInteger(quota) && quota > 0 && quota <= 99999 && p.goal === 1);
+        return {pace, days:1, quota};
+      }
       const days = ["week","month"].includes(pace) ? p.days : 1;
       check(Number.isInteger(days) && days >= 1 && days <= (pace === "week" ? 7 : 28));
-      return {pace, days};
+      return {pace, days, quota};
     }
     function award(date) {
       if (!room.awards.some((a) => a.slot === slot && a.date === date))
