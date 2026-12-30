@@ -1,0 +1,6 @@
+*
+!server.js
+!run-capsule.js
+!package.json
+!public/
+!public/**

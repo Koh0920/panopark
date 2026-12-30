@@ -1,0 +1,16 @@
+{
+  "name": "panopark",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test.js",
+    "test:ui": "node smoke.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}
