@@ -1,0 +1,50 @@
+schema = "ckd.capsule/2"
+
+[application]
+title = "Panopark"
+surface_path = "/"
+
+[[input]]
+id = "workspace"
+use = "ckd.workspace@1"
+path = "."
+
+[[state]]
+id = "park_data"
+use = "ckd.state.filesystem@1"
+mount = "/data"
+access = "read-write"
+
+[contract]
+mode = "all"
+
+[[contract.observation]]
+id = "app-root"
+use = "ckd.contract.http@1"
+port = "app.http"
+method = "GET"
+path = "/"
+status = 200
+
+[[contract.observation]]
+id = "api-health"
+use = "ckd.contract.http@1"
+port = "app.http"
+method = "GET"
+path = "/api/health"
+status = 200
+
+# OpenExplore staging currently admits Python and OCI process routes, not a
+# Node process route. This route uses the pinned Python runtime; server.py is
+# the same API state machine as server.js, on the shared /data SQLite volume.
+[[derivation]]
+id = "panopark"
+use = "ckd.process@1"
+argv = ["python3", "server.py"]
+cwd = "."
+guest_port = 8080
+runtimes = { python = "3.12.7" }
+env = { DB_PATH = "/data/park.sqlite" }
+
+[effects]
+default = "pure"

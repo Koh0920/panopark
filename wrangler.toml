@@ -1,0 +1,25 @@
+name = "panopark-staging"
+main = "worker.js"
+compatibility_date = "2026-09-10"
+workers_dev = false
+preview_urls = false
+
+routes = [
+  { pattern = "panopark.stg-app.atousercontent.com/*", zone_name = "atousercontent.com" },
+]
+
+[vars]
+PUBLIC_ORIGIN = "https://panopark.stg-app.atousercontent.com"
+
+[[durable_objects.bindings]]
+name = "PANOPARK"
+class_name = "PanoparkRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PanoparkRoom"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true

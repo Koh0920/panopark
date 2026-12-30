@@ -222,6 +222,11 @@ export function service(file, clock = Date.now) {
     res.setHeader("Cache-Control", "no-store");
     try {
       const path = new URL(req.url, "http://local").pathname;
+      if (path === "/api/health") {
+        check(req.method === "GET" || req.method === "HEAD", 405);
+        res.setHeader("Content-Type", "application/json");
+        return res.end(JSON.stringify({ ok: true, service: "panopark" }));
+      }
       if (path !== "/api") {
         check(req.method === "GET" || req.method === "HEAD", 405);
         const name = path === "/" ? "/index.html" : path;
