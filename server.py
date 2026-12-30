@@ -129,9 +129,11 @@ class Application:
             newer = [d for d in h["goals"] if d <= on_date]
             return h["goals"][max(newer)] if newer else h["goal"]
 
-        def score():
+        def score(owner=None):
             total = 0
             for entry in room["items"]:
+                if owner is not None and entry["owner"] != owner:
+                    continue
                 if entry.get("habit"):
                     total += sum(
                         1
@@ -141,6 +143,13 @@ class Application:
                 else:
                     total += 1 if entry.get("done") else 0
             return total
+
+        def schedule():
+            pace = p.get("pace", "daily")
+            check(pace in ("daily", "week", "month", "free"))
+            days = p.get("days") if pace in ("week","month") else 1
+            check(type(days) is int and 1 <= days <= (7 if pace == "week" else 28))
+            return {"pace": pace, "days": days}
 
         def award(on_date):
             if not any(a.get("slot") == slot and a.get("date") == on_date for a in room["awards"]):
@@ -157,6 +166,12 @@ class Application:
 
         if act in ("join", "get", "visit", "hello"):
             pass
+        elif act == "travel":
+            check(p.get("origin") == user["island"] and any(x["slot"] != slot and x["island"] == p.get("destination") for x in room["people"]),409)
+            check(any(a["slot"] == slot for a in room["awards"]),409)
+            spent = user.get("spent", 0)
+            check(p.get("spent") == spent and spent < 1 + score(slot),409)
+            user["spent"] = spent + 1
         elif act == "rename":
             user["name"] = label(p.get("name"), 24)
         elif act in ("leave", "reset"):
@@ -184,6 +199,7 @@ class Application:
                 created["due"] = p["due"]
             else:
                 created["habit"] = {
+                    **schedule(),
                     "unit": label(p.get("unit"), 20),
                     "goal": number(p.get("goal"), 0.001),
                     "since": today,
@@ -194,6 +210,7 @@ class Application:
         elif act == "ping":
             check(item is not None and item.get("owner") != slot, 403)
             item["ping"] = now
+            item["from"] = slot
         elif act == "check":
             mine()
             check(not item.get("habit"))
@@ -205,6 +222,8 @@ class Application:
         elif act == "editHabit":
             h = habit()
             item["title"] = label(p.get("title"))
+            if "pace" in p:
+                h.update(schedule())
             h["goals"][today] = number(p.get("goal"), 0.001)
             if h["logs"].get(today, 0) >= goal(h, today):
                 award(today)

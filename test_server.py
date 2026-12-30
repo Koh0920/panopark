@@ -41,7 +41,13 @@ class ApiTest(unittest.TestCase):
         other_code = self.call(sid_c, "join", {"name": "C"})["code"]
         self.call(sid_c, "ping", {"id": item_id}, 403)
 
+        trip = dict(origin=room["people"][0]["island"], destination=room["people"][1]["island"], spent=0)
+        self.call(sid_a, "travel", trip, 409)
         self.call(sid_a, "check", {"id": item_id, "previous": 0})
+        self.assertEqual(self.call(sid_a, "travel", trip)["people"][0]["spent"], 1)
+        self.call(sid_a, "travel", trip, 409)
+        self.call(sid_a, "travel", dict(trip, spent=1))
+        self.call(sid_a, "travel", dict(trip, spent=2), 409)
         self.call(sid_a, "check", {"id": item_id, "previous": 0}, 409)
         self.call(sid_a, "check", {"id": item_id})
         self.call(sid_a, "check", {"id": item_id})

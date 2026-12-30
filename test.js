@@ -45,7 +45,13 @@ test("two islands, permissions, shared park, persistence, leap day and personal 
   await b("ping", { id });
   await c("join", { name: "C" });
   await c("ping", { id }, 403);
+  const trip = {origin:room.people[0].island,destination:room.people[1].island,spent:0};
+  await a("travel",trip,409);
   await a("check", { id, previous: 0 });
+  assert.equal((await a("travel",trip)).people[0].spent,1);
+  await a("travel",trip,409);
+  await a("travel",{...trip,spent:1});
+  await a("travel",{...trip,spent:2},409);
   await a("check", { id, previous: 0 }, 409);
   await a("check", { id });
   await a("check", { id });

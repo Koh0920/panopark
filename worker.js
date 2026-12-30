@@ -86,8 +86,8 @@ export class PanoparkRoom {
           .reverse()
           .find((d) => d <= date)
       ] ?? h.goal;
-    const score = () =>
-      room.items.reduce(
+    const score = (entries = room.items) =>
+      entries.reduce(
         (sum, i) =>
           sum +
           (i.habit
@@ -97,6 +97,13 @@ export class PanoparkRoom {
             : +!!i.done),
         0,
       );
+    function schedule() {
+      const pace = p.pace ?? "daily";
+      check(["daily", "week", "month", "free"].includes(pace));
+      const days = ["week","month"].includes(pace) ? p.days : 1;
+      check(Number.isInteger(days) && days >= 1 && days <= (pace === "week" ? 7 : 28));
+      return {pace, days};
+    }
     function award(date) {
       if (!room.awards.some((a) => a.slot === slot && a.date === date))
         room.awards.push({
@@ -114,6 +121,14 @@ export class PanoparkRoom {
       case "visit":
       case "hello":
         break;
+      case "travel": {
+        check(p.origin === user.island && room.people.some(x => x.slot !== slot && x.island === p.destination),409);
+        check(room.awards.some(a => a.slot === slot),409);
+        const spent = user.spent ?? 0;
+        check(p.spent === spent && spent < 1 + score(room.items.filter(i => i.owner === slot)),409);
+        user.spent = spent + 1;
+        break;
+      }
       case "rename":
         user.name = label(p.name, 24);
         break;
@@ -142,6 +157,7 @@ export class PanoparkRoom {
           i.due = p.due;
         } else
           i.habit = {
+            ...schedule(),
             unit: label(p.unit, 20),
             goal: number(p.goal, 0.001),
             since: today,
@@ -154,6 +170,7 @@ export class PanoparkRoom {
       case "ping":
         check(item && item.owner !== slot, 403);
         item.ping = now;
+        item.from = slot;
         break;
       case "check":
         mine();
@@ -165,6 +182,7 @@ export class PanoparkRoom {
       case "editHabit": {
         const h = habit();
         item.title = label(p.title);
+        if (p.pace !== undefined) Object.assign(h,schedule());
         h.goals[today] = number(p.goal, 0.001);
         if (h.logs[today] >= goal(h, today)) award(today);
         break;

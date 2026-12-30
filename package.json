@@ -9,9 +9,13 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test test.js",
-    "test:ui": "node smoke.mjs"
+    "test:ui": "node smoke.mjs",
+    "build": "node build.mjs"
   },
   "devDependencies": {
-    "jsdom": "26.1.0"
+    "esbuild": "^0.28.0",
+    "jsdom": "26.1.0",
+    "lucide-react": "^1.31.0",
+    "react": "^19.2.6"
   }
 }

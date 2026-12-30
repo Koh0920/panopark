@@ -1,0 +1,290 @@
+.atlas {
+  padding: 68px 0 32px;
+  background: linear-gradient(#193b38, var(--sea) 50%);
+  position: relative;
+}
+.atlas button {
+  font-weight: 700;
+  cursor: pointer;
+}
+.routes,
+.atlas .month,
+.crew,
+.keeps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+}
+.routes button,
+.atlas .month button,
+.crew button,
+.keeps button {
+  padding: 9px 12px;
+  border-radius: 24px;
+  background: #102721dd;
+  color: #fff;
+  font-size: clamp(11px, 3vw, 14px);
+}
+.routes [aria-pressed="true"] {
+  background: #c1fa70;
+  color: #142c26;
+}
+.personal {
+  position: relative;
+}
+.personal .badge {
+  bottom: 8px;
+  max-width: 98%;
+  overflow: hidden;
+}
+.cross,
+.terrace {
+  margin: 8px auto;
+  max-width: 620px;
+  animation: mapEnter 0.35s ease-out;
+}
+.cross {
+  min-height: 270px;
+  background:
+    radial-gradient(
+      ellipse 35% 47% at 0% 50%,
+      #a5d65c 65%,
+      #ffe297 66% 74%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 40% 64% at 100% 50%,
+      var(--grass) 65%,
+      #ffe297 66% 74%,
+      transparent 75%
+    ),
+    repeating-linear-gradient(-8deg, #47aec3 0 18px, #5cc1ce 18px 21px);
+  padding-top: 128px;
+  text-align: center;
+}
+.planks {
+  width: 68%;
+  margin: auto;
+  height: 38px;
+  background: repeating-linear-gradient(90deg, #9a5c35 0 3px, #eeb66c 3px 19px);
+  border-block: 5px solid #754636;
+  box-shadow: 0 8px #164d6070;
+}
+.planks span {
+  position: relative;
+  display: block;
+  width: 48px;
+  top: -28px;
+  animation: travel 2.2s ease-in-out both;
+}
+.planks svg {
+  animation: bridgeHop 0.2s infinite alternate;
+}
+.cross button {
+  margin-top: 42px;
+}
+.atlas .month strong {
+  color: white;
+  font-size: 15px;
+}
+.atlas .month button {
+  font-size: 20px;
+  padding: 4px 16px;
+}
+.crew,
+.keeps {
+  flex-wrap: wrap;
+}
+.crew span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  max-width: 80px;
+  overflow-wrap: anywhere;
+}
+.keeps svg {
+  width: 32px;
+  height: 32px;
+}
+.keeps button {
+  font-size: 11px;
+  background: none;
+  color: #fffc;
+}
+.atlas dialog {
+  overflow-wrap: anywhere;
+}
+@keyframes travel {
+  from {
+    left: -10%;
+  }
+  to {
+    left: 95%;
+  }
+}
+@keyframes bridgeHop {
+  to {
+    transform: translateY(-6px);
+  }
+}
+@keyframes mapEnter {
+  from {
+    opacity: 0.3;
+    transform: translateX(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas * {
+    animation: none !important;
+  }
+}
+.atlas dialog {
+  max-width: min(90vw, 430px);
+  padding: 24px;
+  background: #162f25;
+  border: 1px solid #7fa18a;
+  color: white;
+  border-radius: 22px;
+}
+.atlas dialog::backdrop {
+  background: #0e221dbb;
+}
+.atlas dialog button {
+  color: #122415;
+  background: #c1fa70;
+  padding: 12px 22px;
+  border-radius: 20px;
+}
+.atlas .month strong {
+  font-size: clamp(12px, 3.5vw, 16px);
+}
+.atlas{padding:68px 0 36px;background:linear-gradient(#11291f,var(--sea) 62%);overflow:hidden}
+.atlas .routes{gap:4px;padding:0 5px 8px}
+.atlas .routes button{font-size:clamp(11px,3vw,14px);padding:10px 11px;gap:4px}
+.atlas .personal .world{margin:0;border-radius:0}
+.atlas .personal .badge{max-width:96%;overflow-wrap:anywhere;white-space:normal}
+.atlas .windInfo{position:absolute;left:50%;top:26%;width:22%;height:31%;background:transparent}
+.atlas .month{justify-content:space-between;padding:0 4%}
+.atlas .month button{padding:5px 11px}
+.atlas .month strong{letter-spacing:0}
+.atlas .crew{gap:10px;flex-wrap:nowrap;overflow-x:auto;justify-content:safe center}
+.atlas .crew button{flex-direction:column;flex:none;min-width:52px;max-width:85px;font-size:12px;padding:5px 7px;background:#132b29a8;border-radius:14px;gap:3px;overflow-wrap:anywhere}
+.atlas .crew .pet{position:relative;animation:petStep 2s infinite}
+.atlas .pet i{position:absolute;top:-9px;right:-9px;color:#25452b;background:#fff8cb;border-radius:20px;font-size:14px;padding:1px 5px}
+.atlas .pet.win,.atlas .pet.new{animation:jump .65s ease-out 2}.atlas .pet.ask{animation:tilt .8s ease-in-out 2}
+.atlas .keeps{padding-top:0}.atlas .keeps button{padding:4px}
+.atlas .cross{height:clamp(295px,75vw,455px);padding-top:clamp(128px,34vw,195px)}
+.atlas .planks{position:relative;box-shadow:0 9px #1c5c7385,0 11px #8be7da}
+.atlas .planks span{animation:travel 2.15s ease-in-out .12s both}
+.atlas .planks svg{animation:bridgeHop .18s infinite alternate}
+.atlas dialog{width:min(420px,91vw);max-height:80dvh;color:white}.atlas dialog button{width:100%}
+@keyframes petStep{50%{transform:translateY(-3px)}}
+@media(max-width:370px){.atlas .routes button{padding:9px 7px}.atlas .routes svg{display:none}}
+@media(prefers-reduced-motion:reduce){.atlas *{animation:none!important}}
+.atlas .routes button{padding:10px 7px;white-space:nowrap}
+@media(max-width:480px){.atlas .routes button{flex-direction:column;font-size:11px;flex:1;padding:7px 1px;border-radius:13px}.atlas .routes button svg{display:block}}
+aside .kind{display:grid;grid-template-columns:2fr 3fr;gap:4px;background:#111b16;border-radius:16px;padding:4px}
+aside .kind button{font-size:14px;margin:0;padding:10px 4px;background:transparent;border-radius:12px}
+aside .kind button[aria-pressed=true]{background:#385641;color:#d4ff98}
+aside .pace{width:100%;font:inherit;background:#18251e;border:1px solid #506354;padding:12px;border-radius:12px;color:white}
+.dashboard .bonus{font-size:14px;color:#b6cfbe;margin:18px 0 6px}
+.growth{max-width:600px;margin:auto;padding:12px 16px 26px;color:#f5faf2;font-variant-numeric:tabular-nums}
+.growthHead,.growthKey,.growthKey span,.habitTitle,.habitScore,.habitFoot,.scope{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.growthHead h2{margin:0;font-size:20px}
+.growthHead button,.growth .scope button{font-size:13px;padding:9px 12px;color:#caff88;background:#304c37;border-radius:20px}
+.growth .scope{justify-content:flex-start;margin:15px 0 20px;gap:4px}
+.growth .scope button{background:none;color:#c0cfc7}
+.growth .scope [aria-pressed=true]{background:#c2fb78;color:#13251e}
+.growthKey,.growth small{font-size:12px;color:#bdcec4;font-weight:500}
+.growthKey span{gap:4px;font-size:11px}
+.growthKey i,.pixels i{display:block;background:#41594e;border-radius:3px;aspect-ratio:1}
+.growthKey i{width:10px;margin-left:4px}
+.growth .part{background:#65ba9e}.growth .hit{background:#bdfa76}.growth .before{background:#293b33}
+.growth .habitCard{display:block;width:100%;text-align:left;background:#1d332a;color:inherit;border-radius:18px;margin:10px 0;padding:17px;overflow-wrap:anywhere}
+.habitCard:hover{outline:1px solid #628371}.habitTitle strong{flex:1;font-size:16px}.habitTitle small{max-width:33%}
+.habitScore{margin:13px 0 8px;color:#c6ff84;font-size:18px}
+.meter,.meter i{display:block;border-radius:10px;height:7px;background:#385147}.meter i{background:#bdfa76}
+.pixels{display:grid;grid-template-columns:repeat(28,1fr);gap:2px;margin:18px 0 7px}
+.pixels i:nth-child(7n+1){box-shadow:-1px 0 #1d332a}
+.noHabits{text-align:center;padding:28px 12px}.noHabits strong{display:block;margin:14px 0 6px}.noHabits p{font-size:14px;max-width:26em;margin:auto;color:#bed1c5}
+.atlas{--grass:#bce778;--sea:#28666d}
+.atlas .planks span{animation-duration:1.2s}
+.reverse .planks span{animation-direction:reverse}
+.walkMap{position:relative;isolation:isolate;touch-action:manipulation;cursor:pointer;overflow:hidden;user-select:none}
+.walkMap .walker{position:absolute;pointer-events:none;width:7%;transition:left .48s ease-in-out,top .35s ease-in-out;transform:translate(-50%,-89%);filter:drop-shadow(0 2px 1px #29432955)}
+.walkMap .walker.big{width:9.4%}
+.walker svg{display:block}
+.walker .way{pointer-events:auto;position:absolute;top:50%;left:50%;font-size:clamp(24px,6.7vw,37px);width:1.05em;height:1.05em;padding:0;background:transparent;color:white}
+.walker .way svg{background:#163322c9;border-radius:50%;padding:2px;width:.66em;height:.66em;margin:auto}
+.walker .way:hover svg{background:#101b15;color:#c4ff79}
+.walkMap .exploring .footbridge{opacity:1}
+.walkMap .windInfo{left:55%;top:22%;width:14%;height:20%}
+.walkHead,.walkHint{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:9px 12px;font-size:clamp(10px,3vw,13px);color:#efffe5;background:#0d2724ab}
+.walkHead strong{font-size:15px;overflow-wrap:anywhere}.walkHead span{color:#cbff89;flex:none}
+.walkHint span{color:#d2e5df}
+.stride{animation:stride .15s ease-out 3}.bump{animation:bump .18s ease-out}
+@keyframes stride{50%{transform:translateY(-18%) rotate(7deg)}}
+@keyframes bump{50%{transform:scale(1.1,.83)}}
+@media(prefers-reduced-motion:reduce){.walkMap .walker{transition:none}}
+.atlas .dashboard{padding-bottom:42px}
+.dashboard .habitList{margin:22px 0 26px}
+.dashboard .growthHead{margin-bottom:10px}
+.dashboard .growthHead h2,.onceTitle{font-size:17px;margin:0}
+.dashboard .habitCard .row{padding:0 0 10px;min-height:0}
+.dashboard .habitCard .stats{display:block;width:100%;background:transparent;text-align:left;padding:0;color:inherit}
+.habitFoot small{display:flex;align-items:center}
+.dashboard .heading{margin:0}
+.dashboard .taskFilter{margin-bottom:15px}
+.dashboard .habitList p{font-size:13px;color:#b7cdbd}
+.walkMap .fork{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border:2px solid #fff4c9;background:#396343;border-radius:50%;color:white;font-size:18px;padding:0}
+.walker .exit svg{background:#c0fb72;color:#13351c;box-shadow:0 0 0 2px #19452d}
+.forkHint{font-size:12px;text-align:center;color:#d0ecdd;padding:6px;background:#0d2724ab}
+.atlas .forkHint{width:100%;border-radius:0;padding:9px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.overlay nav>strong,.roomTitle,.dashboard .row>*,.habitScore>*{min-width:0}
+.roomTitle small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.overlay .tools,.overlay nav>strong>svg,.dashboard .row>.box,.dashboard .row>.avatar{flex-shrink:0}
+.dashboard .summary small{flex-wrap:wrap;line-height:1.4}
+.dashboard .habitScore{flex-wrap:wrap}
+.dashboard .habitFoot{flex-wrap:wrap}
+.dashboard .stats,.dashboard .habitCard{min-width:0;max-width:100%}
+@media(max-width:420px){
+ .dashboard.growth{padding-inline:12px}
+ .dashboard .habitCard{padding:14px}
+ .dashboard .row{gap:10px}
+ .dashboard .row .summary{font-size:16px}
+ .dashboard .heading h1{font-size:19px}
+ .dashboard .growthKey{font-size:11px;flex-wrap:wrap}
+ .dashboard .taskFilter{gap:3px}
+ .dashboard .taskFilter button{padding-inline:10px}
+ .dashboard .habitScore{font-size:16px}
+ .dashboard .habitFoot small{font-size:11px}
+ .dashboard .pixels{grid-template-columns:repeat(28,minmax(0,1fr))}
+ .dashboard .habitCard .pixels i{min-width:0}
+}
+.shade{grid-template-columns:minmax(0,1fr)}
+.shade aside,.shade form,.shade label,.goal>*{min-width:0}
+.shade input,.shade select{max-width:100%}
+@media(max-width:480px){
+ .shade aside{max-height:94vh;max-height:94dvh;padding:20px 18px max(20px,env(safe-area-inset-bottom))}
+ .shade aside label{margin-top:12px}
+ .shade aside input,.shade aside select{font-size:16px}
+}
+.islands{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;padding:18px 12px;max-height:50dvh;overflow-y:auto;background:repeating-linear-gradient(175deg,#ffffff09 0 2px,transparent 2px 18px),linear-gradient(#267d96,#2f9eaf)}
+.islands button{flex-direction:column;min-width:0;padding:7px 3px;gap:3px;border-radius:18px;background:#08485c55;border:2px solid transparent}
+.islands button[aria-pressed=true]{border-color:#d4ff77;background:#0c565f}
+.islands button>svg{width:100%;max-width:124px}
+.islands b{overflow-wrap:anywhere;color:white}
+.islands small{margin:0;color:#e1ffa0;gap:2px}
+.boarding,.shelf{padding:14px 16px;color:#f7fff4;background:#172f27;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.boarding{text-align:center}.boarding .lime{margin:8px auto 0}
+.shelf{background:#10211d}.shelf>div:first-child,.shelf p{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shelf>div:first-child button{padding:6px 0;background:none;color:#c2fb78;font-size:13px}
+.shelf .shelfRail{display:flex;overflow-x:auto;gap:9px;padding:7px 0}
+.shelfRail button{flex:none;min-width:90px;flex-direction:column;border-radius:16px;padding:9px 12px;gap:3px;background:#243a32;border:1px solid #385448;font-size:13px}
+.shelfRail button.fresh{background:#374f31;border-color:#c4fb78}
+.shelfRail small,.shelf p{color:#cbff85;margin:0;font-size:12px;justify-content:flex-start}
+.shelf p{padding:8px 0}

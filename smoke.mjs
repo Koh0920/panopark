@@ -20,6 +20,10 @@ window.scrollTo = () => {};
 window.HTMLDialogElement.prototype.showModal = function () {
   this.open = true;
 };
+window.HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+  this.dispatchEvent(new window.Event("close"));
+};
 let cookie = "";
 const raw = fetch;
 globalThis.fetch = async (path, opt) => {
@@ -33,7 +37,7 @@ globalThis.fetch = async (path, opt) => {
 const { t, i } =
   await import("./public/_next/static/chunks/framework-D_rUT4EX.js");
 const { default: Board } =
-  await import("./public/_next/static/chunks/Board-BNce2Y_i.js");
+  await import("./public/board.js");
 const root = t().createRoot(document.querySelector("#root"));
 root.render(i().createElement(Board, {}));
 const click = async (name) => {
@@ -50,24 +54,25 @@ document.querySelector("[name=name]").value = "A";
 document.querySelector("form").requestSubmit();
 await wait(180);
 await click("追加");
-document.querySelector("[name=title]").value = "テスト";
 document.querySelector("form").requestSubmit();
 await wait(160);
 import assert from "node:assert/strict";
-document.querySelector('[aria-label="テストを完了にする"]').click();
-await wait(160);
-assert(document.querySelector(".cross"));
-await wait(1700);
-assert(document.querySelector(".trail .won"));
-document.querySelector(".trail .won").click();
-await wait(80);
+const tap = async label => {
+  document.querySelector('[aria-label="'+label+'"]').click();
+  await wait(120);
+};
+await tap("深呼吸を1回するを完了にする");
 assert(document.querySelector("dialog").textContent.includes("獲得"));
 await click("閉じる");
-document.querySelector("[aria-label=前月]").click();
-await wait(80);
-await click("今月に戻る");
-assert(document.querySelector(".won"));
-await click("わたしの島");
-assert(document.querySelector(".personal"));
+await tap("右へ移動");
+assert(document.querySelector(".way.exit"));
+await tap("右へ移動");
+assert(document.querySelector(".cross"));
+await wait(1600);
+assert(document.querySelector(".shelf"));
+await click("島の地図");
+assert(document.querySelector(".islands"));
+await click("習慣の記録");
+assert(document.querySelector(".dashboard"));
 root.unmount();
 s.close();
